@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Images to PDF</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>📄 Images to PDF</h1>
+    <p class="description">Extract images from a container and create a PDF</p>
+
+    <div class="input-group">
+      <label for="cssSelector">CSS Selector:</label>
+      <input
+        type="text"
+        id="cssSelector"
+        placeholder="e.g., div#toto or .container"
+        value="body"
+      />
+      <small class="hint">Enter the CSS selector for the container with images</small>
+    </div>
+
+    <div class="input-group">
+      <label for="pdfName">PDF Filename:</label>
+      <input
+        type="text"
+        id="pdfName"
+        placeholder="e.g., my-images"
+        value="images"
+      />
+      <small class="hint">Name for your PDF file (without .pdf extension)</small>
+    </div>
+
+    <button id="extractBtn" class="btn-primary">
+      <span class="btn-text">Extract & Generate PDF</span>
+      <span class="loader" style="display: none;"></span>
+    </button>
+
+    <div id="status" class="status"></div>
+    <div id="progress" class="progress" style="display: none;">
+      <div class="progress-bar"></div>
+      <div class="progress-text">Processing...</div>
+    </div>
+  </div>
+
+  <script src="lib/jspdf.umd.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
+
