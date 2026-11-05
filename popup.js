@@ -22,15 +22,15 @@ document.addEventListener('DOMContentLoaded', function() {
       btnText.style.display = 'none';
       loader.style.display = 'block';
       progressDiv.style.display = 'block';
-      showStatus('Extracting images...', 'info');
+      showStatus('Extracting images (handling lazy loading)...', 'info');
 
       // Get the active tab
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
-      // Execute content script to extract images
+      // Execute content script to extract images (with lazy loading support)
       const results = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        func: extractImages,
+        func: extractImagesWithLazyLoading,
         args: [cssSelector]
       });
 
@@ -81,34 +81,134 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 
-// Function to be injected into the page
-function extractImages(cssSelector) {
+// Function to be injected into the page - handles lazy-loaded images
+async function extractImagesWithLazyLoading(cssSelector) {
   const container = document.querySelector(cssSelector);
 
   if (!container) {
     throw new Error(`Container not found: ${cssSelector}`);
   }
 
-  const images = container.querySelectorAll('img');
+  const images = Array.from(container.querySelectorAll('img'));
   const imageUrls = [];
 
-  images.forEach(img => {
-    // Get the actual image URL (handle srcset, data-src, etc.)
-    let url = img.currentSrc || img.src;
+  // Process each image
+  for (const img of images) {
+    try {
+      // Check if image has a valid src
+      let url = img.currentSrc || img.src;
 
-    if (url && !url.startsWith('data:')) {
-      // Convert relative URLs to absolute
-      if (!url.startsWith('http')) {
-        url = new URL(url, window.location.href).href;
+      // If src is empty or just a placeholder, try to trigger lazy loading
+      if (!url || url === '' || url.startsWith('data:image/svg') || url.includes('placeholder') || url.includes('blank')) {
+        console.log('Found lazy-loaded image, forcing load...', img);
+        url = await forceLazyLoad(img);
       }
-      imageUrls.push(url);
-    } else if (url && url.startsWith('data:')) {
-      // Include data URLs directly
-      imageUrls.push(url);
+
+      // Process the URL
+      if (url && url !== '' && !url.startsWith('data:image/svg')) {
+        if (!url.startsWith('data:')) {
+          // Convert relative URLs to absolute
+          if (!url.startsWith('http')) {
+            url = new URL(url, window.location.href).href;
+          }
+          imageUrls.push(url);
+        } else if (url.startsWith('data:image/')) {
+          // Include valid data URLs (but not SVG placeholders)
+          imageUrls.push(url);
+        }
+      }
+    } catch (error) {
+      console.error('Error processing image:', error, img);
+      // Continue with next image
     }
-  });
+  }
 
   return imageUrls;
+}
+
+// Helper function to force lazy-loaded images to load
+async function forceLazyLoad(img) {
+  // Common lazy loading attributes to check
+  const lazyAttrs = [
+    'data-src',
+    'data-lazy-src',
+    'data-original',
+    'data-lazy',
+    'data-srcset',
+    'data-image',
+    'data-img',
+    'data-url'
+  ];
+
+  // Check if there's a lazy loading attribute with a URL
+  for (const attr of lazyAttrs) {
+    const lazyUrl = img.getAttribute(attr);
+    if (lazyUrl && lazyUrl !== '') {
+      console.log(`Found lazy URL in ${attr}:`, lazyUrl);
+      // Try to set it as src to trigger loading
+      img.src = lazyUrl;
+      break;
+    }
+  }
+
+  // Scroll the image into view to trigger lazy loading
+  img.scrollIntoView({
+    behavior: 'instant',
+    block: 'center',
+    inline: 'center'
+  });
+
+  // Wait for the image to load with a timeout
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      // Even if it times out, return whatever src we have
+      resolve(img.currentSrc || img.src);
+    }, 3000); // 3 second timeout
+
+    // If image already has naturalWidth, it's loaded
+    if (img.complete && img.naturalWidth > 0) {
+      clearTimeout(timeout);
+      resolve(img.currentSrc || img.src);
+      return;
+    }
+
+    // Wait for the image to load
+    const observer = new MutationObserver((mutations) => {
+      const currentUrl = img.currentSrc || img.src;
+      if (currentUrl && currentUrl !== '' && !currentUrl.includes('placeholder')) {
+        clearTimeout(timeout);
+        observer.disconnect();
+
+        // Wait a bit for the image to actually load
+        setTimeout(() => {
+          resolve(currentUrl);
+        }, 200);
+      }
+    });
+
+    // Observe changes to src and srcset attributes
+    observer.observe(img, {
+      attributes: true,
+      attributeFilter: ['src', 'srcset', 'current-src']
+    });
+
+    // Also listen for load event
+    img.addEventListener('load', function onLoad() {
+      clearTimeout(timeout);
+      observer.disconnect();
+      img.removeEventListener('load', onLoad);
+      resolve(img.currentSrc || img.src);
+    }, { once: true });
+
+    // Listen for error event
+    img.addEventListener('error', function onError() {
+      clearTimeout(timeout);
+      observer.disconnect();
+      img.removeEventListener('error', onError);
+      // Still resolve with whatever we have
+      resolve(img.currentSrc || img.src);
+    }, { once: true });
+  });
 }
 
 // Download images and convert to base64

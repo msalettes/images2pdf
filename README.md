@@ -10,6 +10,10 @@ A Chrome extension that extracts all images from a container (specified by CSS s
 - 💪 Handles relative and absolute URLs
 - 📦 Supports data URLs
 - 🔄 Progress indicators and status messages
+- ⚡ **Smart Lazy Loading Detection**: Automatically detects and loads lazy-loaded images
+  - Forces images into viewport to trigger loading
+  - Supports common lazy loading attributes (`data-src`, `data-lazy-src`, etc.)
+  - Waits for images to fully load before extraction
 
 ## Installation
 
@@ -95,6 +99,8 @@ images2pdf/
 │   ├── icon16.png       # Extension icon (16x16)
 │   ├── icon48.png       # Extension icon (48x48)
 │   └── icon128.png      # Extension icon (128x128)
+├── test-page.html       # Interactive test page
+├── test-lazy-loading.html # Lazy loading test page
 ├── package.json         # Project metadata
 └── README.md           # This file
 ```
@@ -112,6 +118,26 @@ images2pdf/
 - Converts relative URLs to absolute URLs
 - Handles `data:` URLs
 - Uses `currentSrc` as fallback for responsive images
+
+### Lazy Loading Support
+
+The extension automatically handles lazy-loaded images that don't have a `src` attribute yet:
+
+1. **Detection**: Identifies images with empty `src` or placeholder images
+2. **Attribute Check**: Looks for common lazy loading attributes:
+   - `data-src`
+   - `data-lazy-src`
+   - `data-original`
+   - `data-lazy`
+   - `data-srcset`
+   - `data-image`
+   - `data-img`
+   - `data-url`
+3. **Viewport Forcing**: Scrolls each lazy image into view to trigger loading
+4. **Load Waiting**: Uses MutationObserver to wait for the `src` to be populated
+5. **Timeout**: Falls back after 3 seconds per image to prevent hanging
+
+**Testing**: Use `test-lazy-loading.html` to see this feature in action!
 
 ### PDF Generation
 
@@ -148,7 +174,9 @@ curl -o lib/jspdf.umd.min.js https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/
 
 ### No images found
 - Verify that there are `<img>` elements inside the container
-- Check if images are loaded (not lazy-loaded after scroll)
+- The extension automatically handles lazy-loaded images, so scroll position shouldn't matter
+- Check the browser console for error messages
+- Try a broader selector like `body` to see if any images are found
 
 ### CORS errors
 - Some websites block cross-origin image requests

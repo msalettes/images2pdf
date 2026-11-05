@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lazy Loading Test - Images to PDF Extension</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      text-align: center;
+      color: #2d3748;
+      margin-bottom: 10px;
+      font-size: 36px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #718096;
+      margin-bottom: 40px;
+      font-size: 16px;
+    }
+
+    .alert {
+      background: #fef5e7;
+      border-left: 4px solid #f39c12;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+    }
+
+    .alert h2 {
+      color: #d68910;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .alert p {
+      color: #7d6608;
+      line-height: 1.6;
+    }
+
+    .instructions {
+      background: #edf2f7;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 40px;
+      border-left: 4px solid #667eea;
+    }
+
+    .instructions h2 {
+      color: #2d3748;
+      margin-bottom: 12px;
+      font-size: 20px;
+    }
+
+    .instructions ol {
+      margin-left: 20px;
+      color: #4a5568;
+    }
+
+    .instructions li {
+      margin-bottom: 8px;
+    }
+
+    .instructions code {
+      background: #cbd5e0;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 14px;
+    }
+
+    .spacer {
+      height: 1500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #f7fafc 0%, #edf2f7 100%);
+      margin: 40px -40px;
+      padding: 40px;
+      border-radius: 12px;
+      color: #4a5568;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .lazy-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .lazy-gallery-item {
+      background: #f7fafc;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+      min-height: 280px;
+    }
+
+    .lazy-gallery-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .lazy-gallery-item img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: #e2e8f0;
+    }
+
+    .lazy-gallery-item .caption {
+      padding: 12px;
+      text-align: center;
+      color: #4a5568;
+      font-size: 14px;
+    }
+
+    .section {
+      margin-bottom: 40px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      color: #2d3748;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid #667eea;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+
+    .status-loaded {
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    .status-lazy {
+      background: #fed7d7;
+      color: #742a2a;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔄 Lazy Loading Test Page</h1>
+    <p class="subtitle">Test the extension's ability to handle lazy-loaded images</p>
+
+    <div class="alert">
+      <h2>⚠️ About This Test Page</h2>
+      <p>
+        This page demonstrates <strong>lazy loading</strong> - a technique where images are only loaded when they come into view.
+        The images below use <code>data-src</code> attributes and will only load when you scroll to them.
+        The extension will automatically force these images to load before creating the PDF!
+      </p>
+    </div>
+
+    <div class="instructions">
+      <h2>📋 How to Test Lazy Loading:</h2>
+      <ol>
+        <li>Notice the images below are NOT loaded yet (grey placeholders)</li>
+        <li>Click the extension icon in your Chrome toolbar</li>
+        <li>Enter CSS selector: <code>div#lazy-gallery</code></li>
+        <li>Click "Extract & Generate PDF"</li>
+        <li>Watch as the extension automatically scrolls and loads all images</li>
+        <li>The PDF will contain all images, even those that weren't visible!</li>
+      </ol>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">
+        🖼️ Loaded Images (Regular)
+        <span class="status-badge status-loaded">LOADED</span>
+      </h2>
+      <div class="lazy-gallery">
+        <div class="lazy-gallery-item">
+          <img src="https://picsum.photos/400/300?random=1" alt="Loaded 1">
+          <div class="caption">Pre-loaded Image 1</div>
+        </div>
+        <div class="lazy-gallery-item">
+          <img src="https://picsum.photos/400/300?random=2" alt="Loaded 2">
+          <div class="caption">Pre-loaded Image 2</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer">
+      ⬇️ Scroll down to see lazy-loaded images below ⬇️
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">
+        🔄 Lazy-Loaded Images (Below the Fold)
+        <span class="status-badge status-lazy">LAZY LOADED</span>
+      </h2>
+      <div id="lazy-gallery" class="lazy-gallery">
+        <div class="lazy-gallery-item">
+          <img
+            class="lazy"
+            data-src="https://picsum.photos/400/300?random=10"
+            alt="Lazy 1">
+          <div class="caption">Lazy Image 1 (data-src)</div>
+        </div>
+        <div class="lazy-gallery-item">
+          <img
+            class="lazy"
+            data-src="https://picsum.photos/400/300?random=11"
+            alt="Lazy 2">
+          <div class="caption">Lazy Image 2 (data-src)</div>
+        </div>
+        <div class="lazy-gallery-item">
+          <img
+            class="lazy"
+            data-src="https://picsum.photos/400/300?random=12"
+            alt="Lazy 3">
+          <div class="caption">Lazy Image 3 (data-src)</div>
+        </div>
+        <div class="lazy-gallery-item">
+          <img
+            class="lazy"
+            data-src="https://picsum.photos/400/300?random=13"
+            alt="Lazy 4">
+          <div class="caption">Lazy Image 4 (data-src)</div>
+        </div>
+        <div class="lazy-gallery-item">
+          <img
+            class="lazy"
+            data-src="https://picsum.photos/400/300?random=14"
+            alt="Lazy 5">
+          <div class="caption">Lazy Image 5 (data-src)</div>
+        </div>
+        <div class="lazy-gallery-item">
+          <img
+            class="lazy"
+            data-src="https://picsum.photos/400/300?random=15"
+            alt="Lazy 6">
+          <div class="caption">Lazy Image 6 (data-src)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple lazy loading implementation for testing
+    // Images will only load when they come into viewport
+    const lazyImages = document.querySelectorAll('img.lazy');
+
+    const imageObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const img = entry.target;
+          const dataSrc = img.getAttribute('data-src');
+
+          if (dataSrc) {
+            console.log('Loading lazy image:', dataSrc);
+            img.src = dataSrc;
+            img.classList.remove('lazy');
+            img.classList.add('loaded');
+            observer.unobserve(img);
+          }
+        }
+      });
+    }, {
+      rootMargin: '50px' // Start loading 50px before image enters viewport
+    });
+
+    lazyImages.forEach(img => {
+      imageObserver.observe(img);
+    });
+
+    // Log initial state
+    console.log('Page loaded with', lazyImages.length, 'lazy images');
+    console.log('Scroll down to trigger native lazy loading, or use the extension to force load all images');
+  </script>
+</body>
+</html>
+

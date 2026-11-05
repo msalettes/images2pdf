@@ -33,6 +33,18 @@ Then:
 - Click "Extract & Generate PDF"
 - PDF downloads automatically! ✨
 
+### Option 1b: Test Lazy Loading (Advanced)
+
+```bash
+open test-lazy-loading.html
+```
+
+This page demonstrates **lazy loading** - images that only load when scrolled into view:
+- Images use `data-src` attributes (not loaded initially)
+- The extension automatically forces them to load
+- Try selector: `div#lazy-gallery`
+- Watch the magic happen! 🔄
+
 ### Option 2: Try on Real Websites
 
 1. Visit any website with images (e.g., Pinterest, Unsplash)

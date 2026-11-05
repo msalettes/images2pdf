@@ -28,7 +28,7 @@ Your extension is ready to use! All dependencies have been installed and icons h
 
 ## Test the Extension
 
-### Method 1: Use the Test Page
+### Method 1: Use the Test Page (Regular Images)
 
 1. Open `test-page.html` in Chrome:
    ```bash
@@ -46,6 +46,27 @@ Your extension is ready to use! All dependencies have been installed and icons h
 4. Click "Extract & Generate PDF"
 
 5. The PDF will automatically download!
+
+### Method 1b: Test Lazy Loading
+
+1. Open `test-lazy-loading.html` in Chrome:
+   ```bash
+   open test-lazy-loading.html
+   ```
+
+2. Notice the images below the fold are NOT loaded (grey placeholders)
+
+3. Click the extension icon
+
+4. Try selector: `div#lazy-gallery`
+
+5. Watch as the extension:
+   - Detects lazy-loaded images
+   - Forces them into viewport
+   - Waits for them to load
+   - Creates the PDF with all images! 🔄
+
+This demonstrates the extension's smart lazy loading detection!
 
 ### Method 2: Test on Any Website
 
